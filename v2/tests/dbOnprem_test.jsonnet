@@ -216,11 +216,11 @@ test.new(std.thisFile)
         ),
       },
       major19: {
-        min_io_workers: clusterSpec({
+        io_min_workers: clusterSpec({
           databaseName: 'io-workers-19',
           postgresMajor: 19,
         }).postgresql.parameters.io_min_workers,
-        max_io_workers: clusterSpec({
+        io_max_workers: clusterSpec({
           databaseName: 'io-workers-19',
           postgresMajor: 19,
         }).postgresql.parameters.io_max_workers,
