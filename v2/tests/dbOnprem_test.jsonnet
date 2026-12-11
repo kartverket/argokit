@@ -212,18 +212,18 @@ test.new(std.thisFile)
         io_workers: clusterSpec({ databaseName: 'io-workers-18' }).postgresql.parameters.io_workers,
         hasMin: std.objectHas(
           clusterSpec({ databaseName: 'io-workers-18' }).postgresql.parameters,
-          'min_io_workers'
+          'io_min_workers'
         ),
       },
       major19: {
         min_io_workers: clusterSpec({
           databaseName: 'io-workers-19',
           postgresMajor: 19,
-        }).postgresql.parameters.min_io_workers,
+        }).postgresql.parameters.io_min_workers,
         max_io_workers: clusterSpec({
           databaseName: 'io-workers-19',
           postgresMajor: 19,
-        }).postgresql.parameters.max_io_workers,
+        }).postgresql.parameters.io_max_workers,
         hasIoWorkers: std.objectHas(
           clusterSpec({
             databaseName: 'io-workers-19',
@@ -241,13 +241,13 @@ test.new(std.thisFile)
             major: 19,
           },
           postgresqlParameters: {
-            min_io_workers: '4',
-            max_io_workers: '24',
+            io_min_workers: '4',
+            io_max_workers: '24',
           },
         }).postgresql.parameters;
         {
-          min_io_workers: params.min_io_workers,
-          max_io_workers: params.max_io_workers,
+          io_min_workers: params.io_min_workers,
+          io_max_workers: params.io_max_workers,
         },
     },
     expected={
@@ -256,13 +256,13 @@ test.new(std.thisFile)
         hasMin: false,
       },
       major19: {
-        min_io_workers: '2',
-        max_io_workers: '16',
+        io_min_workers: '2',
+        io_max_workers: '16',
         hasIoWorkers: false,
       },
       customMajor19: {
-        min_io_workers: '4',
-        max_io_workers: '24',
+        io_min_workers: '4',
+        io_max_workers: '24',
       },
     },
   ),
