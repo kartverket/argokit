@@ -28,7 +28,6 @@ local commonDefaults = {
     wal_compression: 'lz4',
     io_method: 'worker',
     effective_io_concurrency: '32',
-    io_workers: '16',
     jit: 'off',
     work_mem: '6MB',
     huge_pages: 'try',
@@ -36,15 +35,44 @@ local commonDefaults = {
 };
 
 local resolve(config, workloadDefaults) =
-  local defaults = commonDefaults + workloadDefaults + {
-    postgresqlParameters: commonDefaults.postgresqlParameters
-      + (if std.objectHas(workloadDefaults, 'postgresqlParameters')
-         then workloadDefaults.postgresqlParameters else {}),
+  local baseDefaults = commonDefaults + workloadDefaults;
+  local effectiveConfig = baseDefaults + config;
+  local effectiveImageCatalogRef =
+    if effectiveConfig.imageCatalogRef != null then effectiveConfig.imageCatalogRef
+    else if effectiveConfig.postgresMajor != null then
+      effectiveConfig.defaultImageCatalogRef + { major: effectiveConfig.postgresMajor }
+    else effectiveConfig.defaultImageCatalogRef;
+  local major = effectiveImageCatalogRef.major;
+  local workerParameters = ['io_workers', 'min_io_workers', 'max_io_workers'];
+  local baseParameters =
+    commonDefaults.postgresqlParameters
+    + (if std.objectHas(workloadDefaults, 'postgresqlParameters')
+       then workloadDefaults.postgresqlParameters else {});
+  local compatibleBaseParameters = {
+    [name]: baseParameters[name]
+    for name in std.objectFields(baseParameters)
+    if !std.member(workerParameters, name)
   };
+  local versionParameters =
+    if major > 18 then {
+      min_io_workers: '2',
+      max_io_workers: '16',
+    } else {
+      io_workers: '16',
+    };
+  local defaults = baseDefaults + {
+    postgresqlParameters: compatibleBaseParameters + versionParameters,
+  };
+  local userParameters =
+    if std.objectHas(config, 'postgresqlParameters')
+    then config.postgresqlParameters else {};
   local environment =
     if std.objectHas(config, 'environment')
     then config.environment
     else defaults.environment;
+
+  assert major <= 18 || !std.objectHas(userParameters, 'io_workers') :
+    'io_workers is not supported with PostgreSQL 19+; use min_io_workers and max_io_workers';
 
   defaults + config + {
     dbaAccess:

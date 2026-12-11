@@ -205,6 +205,69 @@ test.new(std.thisFile)
   ),
 )
 + test.case.new(
+  name='dbOnprem selects version-specific I/O worker parameters',
+  test=test.expect.eqDiff(
+    actual={
+      major18: {
+        io_workers: clusterSpec({ databaseName: 'io-workers-18' }).postgresql.parameters.io_workers,
+        hasMin: std.objectHas(
+          clusterSpec({ databaseName: 'io-workers-18' }).postgresql.parameters,
+          'min_io_workers'
+        ),
+      },
+      major19: {
+        min_io_workers: clusterSpec({
+          databaseName: 'io-workers-19',
+          postgresMajor: 19,
+        }).postgresql.parameters.min_io_workers,
+        max_io_workers: clusterSpec({
+          databaseName: 'io-workers-19',
+          postgresMajor: 19,
+        }).postgresql.parameters.max_io_workers,
+        hasIoWorkers: std.objectHas(
+          clusterSpec({
+            databaseName: 'io-workers-19',
+            postgresMajor: 19,
+          }).postgresql.parameters,
+          'io_workers'
+        ),
+      },
+      customMajor19: local params = clusterSpec({
+          databaseName: 'io-workers-custom-catalog',
+          imageCatalogRef: {
+            apiGroup: 'postgresql.cnpg.io',
+            kind: 'ClusterImageCatalog',
+            name: 'cnpg-psql-std',
+            major: 19,
+          },
+          postgresqlParameters: {
+            min_io_workers: '4',
+            max_io_workers: '24',
+          },
+        }).postgresql.parameters;
+        {
+          min_io_workers: params.min_io_workers,
+          max_io_workers: params.max_io_workers,
+        },
+    },
+    expected={
+      major18: {
+        io_workers: '16',
+        hasMin: false,
+      },
+      major19: {
+        min_io_workers: '2',
+        max_io_workers: '16',
+        hasIoWorkers: false,
+      },
+      customMajor19: {
+        min_io_workers: '4',
+        max_io_workers: '24',
+      },
+    },
+  ),
+)
++ test.case.new(
   name='dbOnprem omits database extensions when none are configured',
   test=test.expect.eqDiff(
     actual=std.objectHas(databaseSpec({ databaseName: 'no-extensions' }), 'extensions'),
