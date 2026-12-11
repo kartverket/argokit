@@ -40,13 +40,21 @@
       std.set(clusterExtensionNames)
     );
     local effectiveImageCatalogRef =
+      // A full reference takes precedence over the major-only shortcut.
       if p.imageCatalogRef != null then p.imageCatalogRef
+      else if p.postgresMajor != null then
+        p.defaultImageCatalogRef + { major: p.postgresMajor }
       else p.defaultImageCatalogRef;
 
     assert std.type(p.extensions) == 'array' : 'extensions must be an array';
     assert std.type(p.imageExtensions) == 'array' : 'imageExtensions must be an array';
     assert std.type(p.defaultImageCatalogRef) == 'object' :
       'defaultImageCatalogRef must be an object';
+    assert p.postgresMajor == null ||
+      (std.isNumber(p.postgresMajor) &&
+       p.postgresMajor > 17 &&
+       p.postgresMajor == std.floor(p.postgresMajor)) :
+      'postgresMajor must be an integer greater than 17 when set';
     assert std.length([
       ext for ext in p.extensions
       if !isString(ext) && !std.objectHas(ext, 'name')

@@ -172,6 +172,39 @@ test.new(std.thisFile)
   ),
 )
 + test.case.new(
+  name='dbOnprem selects a PostgreSQL major from its default catalog',
+  test=test.expect.eqDiff(
+    actual=clusterSpec({ databaseName: 'major-shortcut', postgresMajor: 19 }).imageCatalogRef,
+    expected={
+      apiGroup: 'postgresql.cnpg.io',
+      kind: 'ClusterImageCatalog',
+      name: 'cnpg-psql-std',
+      major: 19,
+    },
+  ),
+)
++ test.case.new(
+  name='dbOnprem explicit imageCatalogRef takes precedence over postgresMajor',
+  test=test.expect.eqDiff(
+    actual=clusterSpec({
+      databaseName: 'major-override',
+      postgresMajor: 19,
+      imageCatalogRef: {
+        apiGroup: 'postgresql.cnpg.io',
+        kind: 'ImageCatalog',
+        name: 'team-postgresql',
+        major: 18,
+      },
+    }).imageCatalogRef,
+    expected={
+      apiGroup: 'postgresql.cnpg.io',
+      kind: 'ImageCatalog',
+      name: 'team-postgresql',
+      major: 18,
+    },
+  ),
+)
++ test.case.new(
   name='dbOnprem omits database extensions when none are configured',
   test=test.expect.eqDiff(
     actual=std.objectHas(databaseSpec({ databaseName: 'no-extensions' }), 'extensions'),
@@ -206,6 +239,7 @@ test.new(std.thisFile)
           major: 18,
         },
       }).imageCatalogRef,
+      selectedMajor: restoreClusterSpec({ postgresMajor: 18 }).imageCatalogRef,
     },
     expected={
       defaultRef: {
@@ -218,6 +252,12 @@ test.new(std.thisFile)
         apiGroup: 'postgresql.cnpg.io',
         kind: 'ImageCatalog',
         name: 'team-postgresql',
+        major: 18,
+      },
+      selectedMajor: {
+        apiGroup: 'postgresql.cnpg.io',
+        kind: 'ClusterImageCatalog',
+        name: 'cnpg-psql-std',
         major: 18,
       },
     },

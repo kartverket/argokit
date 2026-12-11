@@ -5,6 +5,7 @@ local commonDefaults = {
   resourceSize: 'S',
   storageSizeGi: 5,
 
+  postgresMajor: null,
   imageCatalogRef: null,
   defaultImageCatalogRef: {
     apiGroup: 'postgresql.cnpg.io',

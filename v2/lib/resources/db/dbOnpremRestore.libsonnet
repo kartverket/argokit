@@ -22,6 +22,7 @@ local postgresqlParameters = import './postgres/postgresqlParameters.libsonnet';
       resourceSize: 'S',
       storageSizeGi: 1,
 
+      postgresMajor: null,
       imageCatalogRef: null,
       defaultImageCatalogRef: {
         apiGroup: 'postgresql.cnpg.io',
@@ -272,7 +273,7 @@ local postgresqlParameters = import './postgres/postgresqlParameters.libsonnet';
         rolebinding.new()
         + rolebinding.withNamespaceAdminGroup('AAD-TF-TEAM-DBA@kartverket.no'),
     } + connectionObjects + backupObjects + networkPolicies.new(p, clusterName, env);
-    
+
     // Return all objects as a list
     {
       apiVersion: 'v1',
