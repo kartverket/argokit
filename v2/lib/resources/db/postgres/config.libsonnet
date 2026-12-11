@@ -55,8 +55,8 @@ local resolve(config, workloadDefaults) =
   };
   local versionParameters =
     if major > 18 then {
-      min_io_workers: '2',
-      max_io_workers: '16',
+      io_min_workers: '2',
+      io_max_workers: '16',
     } else {
       io_workers: '16',
     };
@@ -72,7 +72,7 @@ local resolve(config, workloadDefaults) =
     else defaults.environment;
 
   assert major <= 18 || !std.objectHas(userParameters, 'io_workers') :
-    'io_workers is not supported with PostgreSQL 19+; use min_io_workers and max_io_workers';
+    'io_workers is not supported with PostgreSQL 19+; use io_min_workers and io_max_workers';
 
   defaults + config + {
     dbaAccess:
