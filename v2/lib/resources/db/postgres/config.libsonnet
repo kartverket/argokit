@@ -43,7 +43,7 @@ local resolve(config, workloadDefaults) =
       effectiveConfig.defaultImageCatalogRef + { major: effectiveConfig.postgresMajor }
     else effectiveConfig.defaultImageCatalogRef;
   local major = effectiveImageCatalogRef.major;
-  local workerParameters = ['io_workers', 'min_io_workers', 'max_io_workers'];
+  local workerParameters = ['io_workers', 'io_min_workers', 'io_max_workers'];
   local baseParameters =
     commonDefaults.postgresqlParameters
     + (if std.objectHas(workloadDefaults, 'postgresqlParameters')
